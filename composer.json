@@ -41,6 +41,7 @@
             "@test:integration"
         ],
         "test:unit": "pest",
+        "mutate": "pest --mutate --path=includes",
         "test:integration": "@php tests/Integration/vendor/bin/phpunit --configuration tests/Integration/phpunit.xml",
         "test:phpcs": "phpcs",
         "test:pint": "pint --test",
@@ -55,6 +56,7 @@
         "stan": "Run PHPStan.",
         "test": "Run both suites, each in its own process, so the Unit suite never sees WordPress.",
         "test:unit": "Run the Pest suite that needs no WordPress and no database.",
+        "mutate": "Mutate includes/ and require the Unit suite to kill every mutant. Needs a coverage driver (PCOV or Xdebug).",
         "test:integration": "Run the PHPUnit 9.6 suite that boots WordPress through wp-phpunit against the test database.",
         "test:phpcs": "Run the WordPress security sniffs.",
         "test:pint": "Check formatting without changing files.",

@@ -133,3 +133,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** Running a pinned `npx cspell` with no `package.json`, which adds nothing to the dependencies but departs from the shared skill and leaves Dependabot nothing to update. Leaving the template without a spell check.
 
 **Companion.** https://github.com/UAMS-Web/wordpress-plugin-template/issues/42
+
+## 2026-12-02 The template defines `composer mutate`, and mutation testing stays on (#73)
+
+**Decision.** `composer.json` gains a `mutate` script, `pest --mutate --path=includes`, which the chain's `mutate` job calls as `composer mutate -- --min=100` on a full pass and with `--path=<changed files>` on a pull request or push. A later `--path` replaces the script's own, so a changed-file run mutates only those files. The one mutant the Unit suite cannot reach, the file-scope `defined('ABSPATH') || exit;` guard in `includes/autoload.php`, which runs once in the Unit bootstrap before coverage starts, carries a `@pest-mutate-ignore` annotation with its reason. `mutate: false` is not restored.
+
+**Why.** The entry of 2026-11-12 (#30) turned mutation testing on but the template had no `mutate` script, so the job failed with `Command "mutate" is not defined.` on any run that mutated a file, and a pull request that changed plugin PHP would have failed. A plugin made from the template inherits the script and the annotation convention instead of finding the gap on its first PHP change.
+
+**Rejected.** Turning the job off with `mutate: false`, which removes mutation testing from the one repository every plugin starts from. Naming each Unit test file in the script: a run over `includes` already maps each mutant to the tests that cover it.
+
+**Companion.** https://github.com/UAMS-Web/wordpress-plugin-template/issues/73

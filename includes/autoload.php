@@ -10,6 +10,8 @@
 
 declare(strict_types=1);
 
+// The guard runs once, in the Unit bootstrap, before any test and before coverage starts, so no test can reach it.
+// @pest-mutate-ignore: BooleanOrToBooleanAnd
 defined('ABSPATH') || exit;
 
 spl_autoload_register(static function (string $class): void {
