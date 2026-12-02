@@ -31,9 +31,13 @@
  * this program. If not, see <https://www.gnu.org/licenses/>.
  */
 
+// Enforce strict scalar types in this file, so a wrong argument type raises an error instead of being coerced
 declare(strict_types=1);
+
+// Import the main class so the hook registrations and the boot call below name it without its namespace
 use UAMSWeb\PluginTemplate\Plugin;
 
+// Stop when the file is requested directly, outside WordPress, so nothing below runs without its functions
 defined('ABSPATH') || exit;
 
 /*
@@ -41,23 +45,34 @@ defined('ABSPATH') || exit;
  * PHP, but not a site that is downgraded underneath an active plugin, where the
  * alternative to this notice is a fatal error.
  */
+
+// Check whether the running PHP is older than the 8.2 floor the plugin is written for
 if (version_compare(PHP_VERSION, '8.2', '<')) {
+    // Tell administrators why the plugin is inactive, in place of a fatal error
     add_action('admin_notices', static function (): void {
         echo '<div class="notice notice-error"><p>'
             .esc_html__('UAMS Plugin Template requires PHP 8.2 or newer and has not loaded.', 'uams-plugin-template')
             .'</p></div>';
     });
 
+    // Stop the plugin from loading, so none of its code runs on an unsupported PHP
     return;
 }
 
-// The header's Version is the only place the release number is written.
+// Define the version constant. The header's Version is the only place the release number is written.
 define('UAMS_PLUGIN_TEMPLATE_VERSION', get_file_data(__FILE__, ['Version' => 'Version'])['Version']);
+
+// Define the file constant, so code outside this file can locate the plugin's main file
 define('UAMS_PLUGIN_TEMPLATE_FILE', __FILE__);
 
+// Require the autoloader, which loads the plugin's classes without depending on Composer's `vendor/` directory
 require_once __DIR__.'/includes/autoload.php';
 
+// Register the activation hook, which stores the installed version when the plugin is activated
 register_activation_hook(__FILE__, [Plugin::class, 'activate']);
+
+// Register the deactivation hook, which clears scheduled work and deletes no data
 register_deactivation_hook(__FILE__, [Plugin::class, 'deactivate']);
 
+// Boot the plugin, which registers every hook it uses with WordPress
 Plugin::boot();
