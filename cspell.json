@@ -6,6 +6,9 @@
     // never in project-words.txt, which admits it everywhere. The american-english-prose rule says why.
     "version": "0.2",
     "language": "en",
+    // Skip what .gitignore lists, so a folder a local setup creates (tests/Integration/vendor/, the tool
+    // caches) is not read. The `spell` job in Actions installs no Composer dependencies and never saw them.
+    "useGitignore": true,
     "dictionaryDefinitions": [
         {
             "name": "project-words",
