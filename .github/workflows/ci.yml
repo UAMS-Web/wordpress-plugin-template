@@ -3,6 +3,15 @@ name: CI
 # The checks every plugin made from this template starts with. Public plugins run them
 # in Actions; a private plugin runs the shared local CI runner instead (see the README).
 #
+# The organization variable `RUN_REMOTE_CI` is the switch (UAMS-Web/uams-claude-skills#1016).
+# A public repository does not receive it, so every job runs on every pull request. A private
+# repository does: unless the value is `true`, `checks`, `legs`, `integration` and `spell` are
+# skipped before a runner is dispatched, and `CI` reports success after printing that no chain
+# ran. That success is not a gate, so a private repository must not require `CI` in a ruleset
+# while the variable is off. The test is `repository.private` or the value `true`, because an
+# absent variable reads as empty both in a public repository, which must run the chain, and
+# in a private one it was never shared with, which must not.
+#
 # The lint and unit chain is the shared one, `UAMS-Web/uams-ci-workflows`, called by the
 # `checks` job. One definition serves every UAMS-Web repository, so a plugin made from this
 # template does not carry a copy that drifts. The call switches on the three jobs only a
@@ -19,7 +28,7 @@ name: CI
 # The last job, `CI`, is the one check a ruleset requires from this workflow (with the two
 # pull-request-body checks, `Attribution footer` and `Closing keywords`). It `needs:` the
 # call, `legs`, `integration` and `spell`, runs `if: always()`, and fails unless every needed job reports
-# `success`: a `skipped` or `cancelled` job fails it. The call ends in a `Chain result` job
+# `success`: a `skipped` or `cancelled` job fails it (the switch above is the one exception). The call ends in a `Chain result` job
 # that needs every job in the chain, so `checks` is `success` only when each of them
 # succeeded. Adding a plain job here means adding it to the `needs:` list of `CI`; the
 # `aggregate-needs` job in the chain fails the pull request when one is missing.
@@ -47,6 +56,7 @@ permissions:
 jobs:
   # The shared chain. Its checks report as `checks / <job name> (<operating system>)`.
   checks:
+    if: ${{ !github.event.repository.private || vars.RUN_REMOTE_CI == 'true' }}
     # Pinned to a tag that carries the plugin inputs (UAMS-Web/uams-ci-workflows#21). To take a
     # newer chain, move the pin to the next tag.
     uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.20.0
@@ -69,7 +79,7 @@ jobs:
   # the two move together.
   legs:
     needs: [checks]
-    if: always()
+    if: ${{ always() && (!github.event.repository.private || vars.RUN_REMOTE_CI == 'true') }}
     uses: UAMS-Web/uams-ci-workflows/.github/workflows/runner-legs.yml@v0.20.0
     permissions:
       contents: read
@@ -78,6 +88,7 @@ jobs:
 
   integration:
     name: Integration (${{ matrix.mode }})
+    if: ${{ !github.event.repository.private || vars.RUN_REMOTE_CI == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -120,6 +131,7 @@ jobs:
   # job). It needs no PHP, so it stands beside the chain rather than in it.
   spell:
     name: Spell check
+    if: ${{ !github.event.repository.private || vars.RUN_REMOTE_CI == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -139,8 +151,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # The switch is off: say so, and report success having run nothing.
+      - name: Say that the switch skipped the chain
+        if: ${{ !(!github.event.repository.private || vars.RUN_REMOTE_CI == 'true') }}
+        run: echo "::notice::No chain ran. This repository is private and RUN_REMOTE_CI is not 'true', so this success proves nothing about the code."
       # `skipped` and `cancelled` fail as well as `failure`: a job that did not run proved nothing.
       - name: Every needed job succeeded
+        if: ${{ !github.event.repository.private || vars.RUN_REMOTE_CI == 'true' }}
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |

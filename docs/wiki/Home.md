@@ -13,7 +13,7 @@ This wiki holds the long-form documentation: renaming the template, the task gui
 
 - [Adding a runtime folder](Adding-a-runtime-folder.md): put a new folder in the download and keep the keep-list check passing.
 - [Cutting a release](Cutting-a-release.md): raise the version, publish a release, and get the upload ZIP.
-- [Making a plugin private](Making-a-plugin-private.md): move the checks from GitHub Actions to the local runner.
+- [Making a plugin private](Making-a-plugin-private.md): what the `RUN_REMOTE_CI` switch skips, and running the checks with the local runner.
 
 ## Troubleshooting
 
