@@ -8,6 +8,7 @@
     "language": "en",
     // Skip what .gitignore lists, so a folder a local setup creates (tests/Integration/vendor/, the tool
     // caches) is not read. The `spell` job in Actions installs no Composer dependencies and never saw them.
+    // cspell reads the patterns, not the git index: a file force-added under an ignored path is not checked.
     "useGitignore": true,
     "dictionaryDefinitions": [
         {
