@@ -27,7 +27,7 @@ This README covers what is in the template, creating a plugin from it, and the d
    Keep the version constant read from the header (`get_file_data()` in the main file) so the release number is written once; `tests/Unit/PluginHeaderTest.php` ships with the template and holds the `Plugin URI` shape, the `Author` and `Author URI` values, a three-segment `Version`, and that single source. It finds the main file by its `Plugin Name:` header, so it needs no edit after the rename.
 4. Run `composer install` and `composer setup:integration`, then `composer test`, so the first commit is green.
 5. Onboard the plugin to the shared sync, which delivers the shared skills and rules (this template is not itself a sync target). The synced copy of the archive check can replace `scripts/check-download-archive.mjs`.
-6. Set the repository's visibility and checks (below), and require the `CI` check in a ruleset. `node .claude/skills/repository-settings/scripts/apply-repository-settings.mjs --profile plugin UAMS-Web/<repo>` prints the plan for the settings and the ruleset; add `--apply` once the owner has said yes.
+6. Set the repository's visibility and checks (below), and require the `CI` check in a ruleset (not in a private repository while `RUN_REMOTE_CI` is off). `node .claude/skills/repository-settings/scripts/apply-repository-settings.mjs --profile plugin UAMS-Web/<repo>` prints the plan for the settings and the ruleset; add `--apply` once the owner has said yes.
 
 ## Develop
 
@@ -57,7 +57,7 @@ It boots WordPress through `wp-phpunit` and **drops and rebuilds every table in 
 
 A plugin made from the template is **public** and runs its checks in GitHub Actions (`.github/workflows/ci.yml`), which calls the shared chain in `UAMS-Web/uams-ci-workflows`. [Continuous integration](docs/wiki/Continuous-integration.md) lists its jobs, the pins and the one check a ruleset requires.
 
-To make a plugin **private**, follow [Making a plugin private](docs/wiki/Making-a-plugin-private.md): the checks move to the shared local CI runner, because private repositories pay for Actions minutes.
+To make a plugin **private**, follow [Making a plugin private](docs/wiki/Making-a-plugin-private.md). Private repositories pay for Actions minutes, so `ci.yml` stays in place and runs the chain there only while the organization variable `RUN_REMOTE_CI` is `true`; otherwise the checks run with the shared local CI runner.
 
 ## Cut a release
 
