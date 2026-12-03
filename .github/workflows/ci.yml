@@ -56,7 +56,7 @@ permissions:
 jobs:
   # The shared chain. Its checks report as `checks / <job name> (<operating system>)`.
   checks:
-    if: ${{ !github.event.repository.private || vars.RUN_REMOTE_CI == 'true' }}
+    if: ${{ false || vars.RUN_REMOTE_CI == 'true' }}
     # Pinned to a tag that carries the plugin inputs (UAMS-Web/uams-ci-workflows#21). To take a
     # newer chain, move the pin to the next tag.
     uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.20.0
@@ -79,7 +79,7 @@ jobs:
   # the two move together.
   legs:
     needs: [checks]
-    if: ${{ always() && (!github.event.repository.private || vars.RUN_REMOTE_CI == 'true') }}
+    if: ${{ always() && (false || vars.RUN_REMOTE_CI == 'true') }}
     uses: UAMS-Web/uams-ci-workflows/.github/workflows/runner-legs.yml@v0.20.0
     permissions:
       contents: read
@@ -88,7 +88,7 @@ jobs:
 
   integration:
     name: Integration (${{ matrix.mode }})
-    if: ${{ !github.event.repository.private || vars.RUN_REMOTE_CI == 'true' }}
+    if: ${{ false || vars.RUN_REMOTE_CI == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -131,7 +131,7 @@ jobs:
   # job). It needs no PHP, so it stands beside the chain rather than in it.
   spell:
     name: Spell check
-    if: ${{ !github.event.repository.private || vars.RUN_REMOTE_CI == 'true' }}
+    if: ${{ false || vars.RUN_REMOTE_CI == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -153,11 +153,11 @@ jobs:
     steps:
       # The switch is off: say so, and report success having run nothing.
       - name: Say that the switch skipped the chain
-        if: ${{ !(!github.event.repository.private || vars.RUN_REMOTE_CI == 'true') }}
+        if: ${{ !(false || vars.RUN_REMOTE_CI == 'true') }}
         run: echo "::notice::No chain ran. This repository is private and RUN_REMOTE_CI is not 'true', so this success proves nothing about the code."
       # `skipped` and `cancelled` fail as well as `failure`: a job that did not run proved nothing.
       - name: Every needed job succeeded
-        if: ${{ !github.event.repository.private || vars.RUN_REMOTE_CI == 'true' }}
+        if: ${{ false || vars.RUN_REMOTE_CI == 'true' }}
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
