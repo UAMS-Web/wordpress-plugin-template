@@ -1,7 +1,8 @@
 name: CI
 
 # The checks every plugin made from this template starts with. Public plugins run them
-# in Actions; a private plugin runs the shared local CI runner instead (see the README).
+# in Actions; a private plugin runs them there only while the switch below is on, and runs
+# the shared local CI runner otherwise (see the README).
 #
 # The organization variable `RUN_REMOTE_CI` is the switch (UAMS-Web/uams-claude-skills#1016).
 # A public repository does not receive it, so every job runs on every pull request. A private
@@ -26,7 +27,8 @@ name: CI
 # WordPress download are not in the chain (UAMS-Web/uams-claude-skills#607).
 #
 # The last job, `CI`, is the one check a ruleset requires from this workflow (with the two
-# pull-request-body checks, `Attribution footer` and `Closing keywords`). It `needs:` the
+# pull-request-body checks, `Attribution footer` and `Closing keywords`; not in a private
+# repository while the switch is off). It `needs:` the
 # call, `legs`, `integration` and `spell`, runs `if: always()`, and fails unless every needed job reports
 # `success`: a `skipped` or `cancelled` job fails it (the switch above is the one exception). The call ends in a `Chain result` job
 # that needs every job in the chain, so `checks` is `success` only when each of them

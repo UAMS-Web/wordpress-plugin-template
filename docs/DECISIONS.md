@@ -146,7 +146,7 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 
 ## 2026-12-03 The template's `ci.yml` reads `RUN_REMOTE_CI` (#80)
 
-**Decision.** In a private repository, `checks`, `legs`, `integration` and `spell` run only while the organization variable `RUN_REMOTE_CI` is `true`; otherwise they are skipped and `CI` succeeds after printing that no chain ran. A public repository, which does not receive the variable, runs them on every pull request. The condition is `!github.event.repository.private || vars.RUN_REMOTE_CI == 'true'`. A private repository does not require `CI` while the variable is off. This supersedes the part of the entry of 2026-10-30 (#1) that had a private plugin leave Actions for the local CI runner by removing the workflow.
+**Decision.** In a private repository, `checks`, `legs`, `integration` and `spell` run only while the organization variable `RUN_REMOTE_CI` is `true`; otherwise they are skipped and `CI` succeeds after printing that no chain ran. A public repository, which does not receive the variable, runs them on every pull request. The condition is `!github.event.repository.private || vars.RUN_REMOTE_CI == 'true'`. A private repository does not require `CI` while the variable is off. This changes the switch the entry of 2026-10-30 (#1) records for a private plugin: the workflow stays, where the wiki page had said to delete it. It also adds the one exception to the rule in the entry of 2026-11-02 (#9) that `CI` fails unless every needed job succeeded.
 
 **Why.** A private repository made from the template ran the whole chain on every push and pull request although the organization variable was off. The project owner chose to have the template read the variable (`UAMS-Web/uams-claude-skills#1016`).
 
