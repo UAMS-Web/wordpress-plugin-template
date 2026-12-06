@@ -18,7 +18,10 @@ name: CI
 # template does not carry a copy that drifts. The call switches on the three jobs only a
 # plugin runs (`floor-lint`, `download-archive`, `phpcs`), asks for the Windows and macOS legs
 # with `linux-only: false`, keeps the chain's default of mutation testing, and runs the plugin's
-# unit suite as `composer test:unit`. The chain's own header lists every input and its default.
+# unit suite as `composer test:unit`. It also turns on `changed-tests`, which runs a pull
+# request's changed files under `tests/Unit` against the base branch's source and writes a
+# per-file report to the job summary; it reports and never gates (UAMS-Web/uams-claude-skills#865).
+# The chain's own header lists every input and its default.
 #
 # `spell` runs cspell with the repository's `cspell.json` and `project-words.txt` (`npm run spell`).
 #
@@ -75,6 +78,9 @@ jobs:
       download-archive: true
       phpcs: true
       pest-command: composer test:unit
+      # Only `tests/Unit` runs without WordPress; the integration suite needs MySQL and a core copy.
+      changed-tests: true
+      changed-tests-paths: tests/Unit
 
   # Checks that the run of `checks` above ran every job on the runners its classification names
   # (UAMS-Web/uams-ci-workflows#39). Its pin must name the same commit as the `checks` pin, so
