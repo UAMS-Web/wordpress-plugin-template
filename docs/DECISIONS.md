@@ -153,3 +153,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** Testing `vars.RUN_REMOTE_CI == 'true'` alone, which skips the chain in a public repository, where the variable is absent. Testing `!= 'false'` as the pull-request-body workflow does, which runs the chain in a private repository the variable was never shared with. Deleting or disabling `ci.yml` by hand in each private repository.
 
 **Companion.** https://github.com/UAMS-Web/wordpress-plugin-template/issues/80
+
+## 2026-12-06 Two `arch()` rules over `includes/` (#90)
+
+**Decision.** `tests/Unit/ArchTest.php` adds two Pest architecture rules over the shipped code: no `die`, `eval`, `var_dump`, `print_r`, `dd` or `dump` call, and `declare(strict_types=1)` in every class file under `UAMSWeb\PluginTemplate`. `composer.json` maps that namespace to `includes/` under `autoload-dev`, which the rules need. No rule on WordPress-free namespaces or on `final` classes is adopted.
+
+**Why.** Both rules pass today and each fails on a planted violation in `includes/Plugin.php` (a `var_dump(1)`, an `eval("1;")`, a removed `declare(strict_types=1);`). `exit` is not banned: `defined('ABSPATH') || exit;` is the standard WordPress guard in shipped files. Without the `autoload-dev` line the rules pass over no code, which a first run showed: a planted `var_dump` and a non-final class both left the suite green until `includes/` was mapped. Pest 5.3.7 and `pest-plugin-arch` 5.0.0 (`composer.lock`) support every expectation used.
+
+**Rejected.** A rule keeping a namespace free of WordPress functions: every class here (`Plugin`, `Settings`) is WordPress glue by design, so there is nothing to protect. `toBeFinal`: both classes are already final, but a template author may reasonably want an extendable class. The chained form `arch('name')->expect(...)`: PHPStan reports `method.notFound` on it; the closure form with a statement body passes PHPStan and counts its assertions (a returned arrow function reported the test as risky).
+
+**Companion.** https://github.com/UAMS-Web/wordpress-plugin-template/issues/90
