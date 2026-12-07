@@ -1,4 +1,4 @@
-Written against the unreleased `main` branch.
+Written against v1.1.2.
 
 A plugin made from the template publishes a GitHub release for each version, and the release carries an upload ZIP for a site that installs by hand. The template itself publishes no releases.
 
