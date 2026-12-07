@@ -52,3 +52,7 @@ it('deletes nothing on deactivation', function (): void {
 
     Plugin::deactivate();
 });
+
+it('names the settings save action after the plugin', function (): void {
+    expect(Settings::ACTION)->toBe('uams_plugin_template_save');
+});
