@@ -1,4 +1,4 @@
-Written against the unreleased `main` branch.
+Written against v1.1.2.
 
 One entry per symptom, as you meet it: the message or behavior, its cause, and the fix.
 

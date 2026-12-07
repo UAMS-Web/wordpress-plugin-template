@@ -1,4 +1,4 @@
-Written against the unreleased `main` branch.
+Written against v1.1.2.
 
 The plugin needs a new folder at run time (`assets/`, `templates/`, a committed library), and it has to reach the sites that install the plugin.
 

@@ -1,4 +1,4 @@
-Written against the unreleased `main` branch.
+Written against v1.1.2.
 
 Step 2 of [Create a plugin from this template (README)](https://github.com/UAMS-Web/wordpress-plugin-template#create-a-plugin-from-this-template): replace the template's names with the plugin's own. By the end of this page every placeholder name is gone and the plugin's own names are in place.
 
