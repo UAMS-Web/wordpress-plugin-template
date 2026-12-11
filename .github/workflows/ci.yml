@@ -18,7 +18,8 @@ name: CI
 # template does not carry a copy that drifts. The call switches on the three jobs only a
 # plugin runs (`floor-lint`, `download-archive`, `phpcs`), asks for the Windows and macOS legs
 # with `linux-only: false`, keeps the chain's default of mutation testing, and runs the plugin's
-# unit suite as `composer test:unit`. It also turns on `changed-tests`, which runs a pull
+# unit suite as `composer test:unit`. It also names `changed-tests` (on by default from the
+# chain's `v0.28.0`, and kept explicit so a later default cannot switch it off), which runs a pull
 # request's changed files under `tests/Unit` against the base branch's source and writes a
 # per-file report to the job summary; it reports and never gates (UAMS-Web/uams-claude-skills#865).
 # The chain's own header lists every input and its default.
@@ -64,7 +65,7 @@ jobs:
     if: ${{ !github.event.repository.private || vars.RUN_REMOTE_CI == 'true' }}
     # Pinned to a tag that carries the plugin inputs (UAMS-Web/uams-ci-workflows#21). To take a
     # newer chain, move the pin to the next tag.
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.23.2
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.28.1
     with:
       # The chain runs every job on `ubuntu-latest` only unless a caller names more runners.
       # This repository proves each chain release on three runners, so it asks for each job's
@@ -79,6 +80,7 @@ jobs:
       phpcs: true
       pest-command: composer test:unit
       # Only `tests/Unit` runs without WordPress; the integration suite needs MySQL and a core copy.
+      # Both lines match the chain's defaults from `v0.28.0`; they stay so the scope is stated here.
       changed-tests: true
       changed-tests-paths: tests/Unit
 
@@ -88,7 +90,7 @@ jobs:
   legs:
     needs: [checks]
     if: ${{ always() && (!github.event.repository.private || vars.RUN_REMOTE_CI == 'true') }}
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/runner-legs.yml@v0.23.2
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/runner-legs.yml@v0.28.1
     permissions:
       contents: read
       actions: read
