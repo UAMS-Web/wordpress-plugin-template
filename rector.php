@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Rector\CodeQuality\Rector\Expression\InlineIfToExplicitIfRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\If_\UnwrapFutureCompatibleIfPhpVersionRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
@@ -24,12 +25,16 @@ return RectorConfig::configure()
         // finds a hook by the callable it was added with, and a first-class
         // callable is a new Closure on every call, so it could never be removed.
         ArrayToFirstClassCallableRector::class,
+        // `defined('ABSPATH') || exit;` is the WordPress guard at the top of each file, and the
+        // autoloader's `@pest-mutate-ignore` marker names the `||` it holds. Rector 2.9.4 dropped
+        // this `codeQuality` rule's exception for a `defined()` call, so it would
+        // rewrite every guard as an `if`.
+        InlineIfToExplicitIfRector::class,
     ])
     ->withPreparedSets(
         deadCode: true,
         codeQuality: true,
         typeDeclarations: true,
-        earlyReturn: true,
     )
     // The supported floor, not the development PHP.
     ->withPhpVersion(PhpVersion::PHP_82)
