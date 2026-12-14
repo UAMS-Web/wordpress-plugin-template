@@ -80,3 +80,13 @@ it('finds the header version within the first 8 KB, as core reads it', function 
     expect(strpos($source, 'Version:'))->toBeLessThan(8192)
         ->and(plugin_header_test_field($source, 'Version'))->not->toBeNull();
 });
+
+it('gives the WordPress sniffs the same minimum version as the header', function (): void {
+    $required = plugin_header_test_field(plugin_header_test_main_file()['source'], 'Requires at least');
+    $ruleset = (string) file_get_contents(dirname(__DIR__, 2).'/phpcs.xml.dist');
+
+    preg_match('/<config name="minimum_supported_wp_version" value="([^"]+)"\/>/', $ruleset, $matches);
+
+    expect($required)->not->toBeNull()
+        ->and($matches[1] ?? null)->toBe($required);
+});
