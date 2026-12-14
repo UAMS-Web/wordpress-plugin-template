@@ -1,5 +1,3 @@
-Written against v1.1.2.
-
 One entry per symptom, as you meet it: the message or behavior, its cause, and the fix.
 
 **In a plugin made from this template:** the messages below name the template's placeholders (`uams-plugin-template`, `UAMSWeb\PluginTemplate`); after the rename they name the plugin's own. Add an entry for each problem the plugin's users meet.
