@@ -1,5 +1,3 @@
-Written against v1.1.2.
-
 Step 2 of [Create a plugin from this template (README)](https://github.com/UAMS-Web/wordpress-plugin-template#create-a-plugin-from-this-template): replace the template's names with the plugin's own. By the end of this page every placeholder name is gone and the plugin's own names are in place.
 
 **In a plugin made from this template:** delete this page once the rename is done, with every link to it: `grep -rn Renaming-the-template docs/wiki README.md` lists them.
