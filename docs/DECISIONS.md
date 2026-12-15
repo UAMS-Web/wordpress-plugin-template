@@ -163,3 +163,23 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** A rule keeping a namespace free of WordPress functions: every class here (`Plugin`, `Settings`) is WordPress glue by design, so there is nothing to protect. `toBeFinal`: both classes are already final, but a template author may reasonably want an extendable class. The chained form `arch('name')->expect(...)`: PHPStan reports `method.notFound` on it; the closure form with a statement body passes PHPStan and counts its assertions (a returned arrow function reported the test as risky).
 
 **Companion.** https://github.com/UAMS-Web/wordpress-plugin-template/issues/90
+
+## 2026-12-14 The integration suite also runs at the floor, WordPress 6.8 on PHP 8.2 (#116, #119)
+
+**Decision.** `integration` gains a third leg, `Integration (floor)`: WordPress 6.8 on PHP 8.2, single site. It is part of the required `CI` result through the `integration` job. `tests/Integration/composer.json` resolves against PHP 8.2 (`config.platform.php` is `8.2.0`), which moves `doctrine/instantiator` from 2.1.0, which needs PHP 8.4, to 2.0.0. The leg does not install the root Composer setup: the root development tools (Pest 5, PHPUnit 13) need PHP 8.4, the plugin has no runtime dependency, and the suite loads only `tests/Integration/vendor`. `wp-phpunit` stays at `~7.0.0` on all three legs. The root `composer.json` is unchanged. This supersedes the part of the 2026-11-02 entry (#6) that left the integration suite on 7.0 alone.
+
+**Why.** Static analysis against 6.8 stubs and a PHP 8.2 syntax check run no code, so nothing showed that the plugin works on the versions its header declares.
+
+**Rejected.** Checking the floor by static analysis and lint only. Lowering the root setup to PHP 8.2, which would hold back the unit suite's tools for a job that does not use them.
+
+**Companion.** https://github.com/UAMS-Web/wordpress-plugin-template/issues/116
+
+## 2026-12-14 A plugin made from the template drops the three-runner legs (#117, #120)
+
+**Decision.** When a plugin is renamed from the template, `linux-only: false` and the `legs` job are removed, as a stated step on the `Renaming-the-template` wiki page. The template keeps both.
+
+**Why.** The legs prove each release of the shared chain, which one repository does for all of them. A private plugin with `RUN_REMOTE_CI` on would pay for the Windows and macOS minutes.
+
+**Rejected.** New plugins inheriting all three systems.
+
+**Companion.** https://github.com/UAMS-Web/wordpress-plugin-template/issues/117
