@@ -1,5 +1,3 @@
-Written against v1.1.2.
-
 The template ships one example screen, **Settings > UAMS Plugin Template**, which saves a single text option. It exists to show WordPress's [Security APIs](https://developer.wordpress.org/apis/security/) in use, each covered by a test: a capability check, a nonce, input sanitized on the way in, and output escaped on the way out.
 
 **In a plugin made from this template:** delete the example screen once the plugin has its own, keep the pattern below, and rewrite this page as the reference for the plugin's own settings.

@@ -18,7 +18,8 @@ name: CI
 # template does not carry a copy that drifts. The call switches on the three jobs only a
 # plugin runs (`floor-lint`, `download-archive`, `phpcs`), asks for the Windows and macOS legs
 # with `linux-only: false`, keeps the chain's default of mutation testing, and runs the plugin's
-# unit suite as `composer test:unit`. It also turns on `changed-tests`, which runs a pull
+# unit suite as `composer test:unit`. It also names `changed-tests` (on by default from the
+# chain's `v0.28.0`, and kept explicit so a later default cannot switch it off), which runs a pull
 # request's changed files under `tests/Unit` against the base branch's source and writes a
 # per-file report to the job summary; it reports and never gates (UAMS-Web/uams-claude-skills#865).
 # The chain's own header lists every input and its default.
@@ -48,6 +49,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Weekly, so that a dependency or tooling update that changes no file under `includes/` is
+  # still measured: a scheduled run, like a manual one, mutates everything.
+  schedule:
+    - cron: '17 7 * * 1'
 
 # A new push to a pull request cancels that pull request's stale run. Every other run gets a
 # group of its own, keyed on the commit, so a later push never cancels it.
@@ -64,11 +69,12 @@ jobs:
     if: ${{ !github.event.repository.private || vars.RUN_REMOTE_CI == 'true' }}
     # Pinned to a tag that carries the plugin inputs (UAMS-Web/uams-ci-workflows#21). To take a
     # newer chain, move the pin to the next tag.
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.23.2
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.29.1
     with:
       # The chain runs every job on `ubuntu-latest` only unless a caller names more runners.
       # This repository proves each chain release on three runners, so it asks for each job's
-      # own classification (UAMS-Web/uams-ci-workflows#70).
+      # own classification (UAMS-Web/uams-ci-workflows#70). A plugin made from the template runs
+      # Linux only: the rename removes this line and the `legs` job (docs/wiki/Renaming-the-template.md).
       linux-only: false
       mutate-ignore-paths: includes
       # The chain selects changed files from `src` unless told otherwise; the plugin's code is in `includes`.
@@ -79,6 +85,7 @@ jobs:
       phpcs: true
       pest-command: composer test:unit
       # Only `tests/Unit` runs without WordPress; the integration suite needs MySQL and a core copy.
+      # Both lines match the chain's defaults from `v0.28.0`; they stay so the scope is stated here.
       changed-tests: true
       changed-tests-paths: tests/Unit
 
@@ -88,21 +95,28 @@ jobs:
   legs:
     needs: [checks]
     if: ${{ always() && (!github.event.repository.private || vars.RUN_REMOTE_CI == 'true') }}
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/runner-legs.yml@v0.23.2
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/runner-legs.yml@v0.29.1
     permissions:
       contents: read
       actions: read
       checks: read
 
   integration:
-    name: Integration (${{ matrix.mode }})
+    name: Integration (${{ matrix.name }})
     if: ${{ !github.event.repository.private || vars.RUN_REMOTE_CI == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        mode: [single, multisite]
+        # `wordpress` and `php` on the first two legs are what most sites run; the last leg is the
+        # plugin's declared floor, `Requires at least` and `Requires PHP` (docs/DECISIONS.md).
+        # The floor leg skips the root Composer install: the root development tools need PHP 8.4,
+        # and the suite runs from tests/Integration's own setup.
+        include:
+          - { name: single, multisite: '0', wordpress: '7.0.8', php: '8.4', root: 'true' }
+          - { name: multisite, multisite: '1', wordpress: '7.0.8', php: '8.4', root: 'true' }
+          - { name: floor, multisite: '0', wordpress: '6.8', php: '8.2', root: 'false' }
     services:
       mysql:
         image: mysql:8.0
@@ -119,17 +133,19 @@ jobs:
     env:
       WP_TESTS_ABSPATH: /tmp/wordpress
       WP_TESTS_DB_HOST: 127.0.0.1
-      WP_MULTISITE: ${{ matrix.mode == 'multisite' && '1' || '0' }}
+      WP_MULTISITE: ${{ matrix.multisite }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
         with:
+          php-version: ${{ matrix.php }}
+          root: ${{ matrix.root }}
           integration: 'true'
-      # The WordPress core copy the suite boots; the version is the one the sites run
-      # (docs/DECISIONS.md), matching wp-phpunit in tests/Integration/composer.json.
+      # The WordPress core copy the suite boots (docs/DECISIONS.md). wp-phpunit in
+      # tests/Integration/composer.json matches the version most sites run.
       - name: Download WordPress
         env:
-          WP_VERSION: '7.0.8'
+          WP_VERSION: ${{ matrix.wordpress }}
         run: |
           mkdir -p "$WP_TESTS_ABSPATH"
           curl -fsSL "https://wordpress.org/wordpress-${WP_VERSION}.tar.gz" | tar -xz -C "$WP_TESTS_ABSPATH" --strip-components=1

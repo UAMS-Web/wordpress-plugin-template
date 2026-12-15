@@ -1,5 +1,3 @@
-Written against v1.1.2.
-
 A plugin made from the template publishes a GitHub release for each version, and the release carries an upload ZIP for a site that installs by hand. The template itself publishes no releases.
 
 **In a plugin made from this template:** replace `uams-plugin-template` and `UAMS_PLUGIN_TEMPLATE_VERSION` below with the plugin's own slug and constant, as [Renaming the template](Renaming-the-template.md) does everywhere else.

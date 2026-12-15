@@ -1,5 +1,3 @@
-Written against v1.1.2.
-
 Step 2 of [Create a plugin from this template (README)](https://github.com/UAMS-Web/wordpress-plugin-template#create-a-plugin-from-this-template): replace the template's names with the plugin's own. By the end of this page every placeholder name is gone and the plugin's own names are in place.
 
 **In a plugin made from this template:** delete this page once the rename is done, with every link to it: `grep -rn Renaming-the-template docs/wiki README.md` lists them.
@@ -30,6 +28,17 @@ The plugin loads its classes with its own small autoloader (`includes/autoload.p
 
 - The prefix is a string in `includes/autoload.php` as well as in `composer.json`, which maps only `autoload-dev` (the tests), so change both and keep them in step.
 - The autoloader maps one prefix to `includes/` and does no longest-prefix matching, so the no-directory-under-`includes/` rule above is the only thing that keeps an outer plugin from claiming an inner plugin's classes.
+
+## 4. Drop the Windows and macOS legs
+
+The template runs on Linux, Windows, and macOS to prove each release of the shared chain. A plugin runs on Linux only. In `.github/workflows/ci.yml`:
+
+- delete the `linux-only: false` line and the comment above it;
+- delete the `legs` job and its comment;
+- remove `legs` from the `needs:` list of the `CI` job;
+- remove `legs` and the Windows and macOS legs from the comment at the top of the file.
+
+Keep the `Integration (floor)` leg. [Continuous integration](Continuous-integration.md) describes the jobs; delete its `legs` row and the sentences about the two pins.
 
 ## Go further
 
