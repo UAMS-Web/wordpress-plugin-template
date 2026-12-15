@@ -40,7 +40,7 @@ it('turns a value that is not a string into an empty string', function (mixed $v
 
 it('refuses to render the page without the capability', function (): void {
     Functions\expect('current_user_can')->once()->with(Settings::CAPABILITY)->andReturn(false);
-    Functions\expect('wp_die')->once()->andReturnUsing(static function (): never {
+    Functions\expect('wp_die')->once()->with('You do not have permission to view this page.', 403)->andReturnUsing(static function (): never {
         throw new RuntimeException('wp_die');
     });
 
@@ -64,9 +64,41 @@ it('escapes the stored greeting where it prints it', function (): void {
         ->toContain('value="&quot;&gt;&lt;script&gt;');
 });
 
+it('prints the form with its nonce, label, and button', function (): void {
+    when('current_user_can')->justReturn(true);
+    when('get_admin_page_title')->justReturn('Title');
+    when('admin_url')->returnArg();
+    Functions\expect('get_option')->once()->with(Settings::OPTION, '')->andReturn(['not a string']);
+    Functions\expect('wp_nonce_field')->once()->with(Settings::ACTION, Settings::NONCE);
+    Functions\expect('submit_button')->once()->withNoArgs();
+
+    ob_start();
+    Settings::render_page();
+    $html = (string) ob_get_clean();
+
+    expect($html)
+        ->toContain('>Greeting</label>')
+        ->toContain('value="">');
+});
+
+it('saves an empty string when no greeting is submitted', function (): void {
+    unset($_POST['greeting']);
+
+    when('current_user_can')->justReturn(true);
+    when('check_admin_referer')->justReturn(1);
+    when('admin_url')->returnArg();
+    when('add_query_arg')->justReturn('https://example.org/');
+    Functions\expect('update_option')->once()->with(Settings::OPTION, '');
+    Functions\expect('wp_safe_redirect')->once()->andReturnUsing(static function (): never {
+        throw new RuntimeException('redirected');
+    });
+
+    expect(fn () => Settings::handle_save())->toThrow(RuntimeException::class, 'redirected');
+});
+
 it('refuses to save without the capability and never reaches the nonce', function (): void {
     Functions\expect('current_user_can')->once()->andReturn(false);
-    Functions\expect('wp_die')->once()->andReturnUsing(static function (): never {
+    Functions\expect('wp_die')->once()->with('You do not have permission to do that.', 403)->andReturnUsing(static function (): never {
         throw new RuntimeException('wp_die');
     });
     Functions\expect('check_admin_referer')->never();
@@ -120,9 +152,11 @@ it('registers the page under Settings with the capability', function (): void {
 it('registers the option with its sanitize callback', function (): void {
     Functions\expect('register_setting')
         ->once()
-        ->with('uams_plugin_template', Settings::OPTION, Mockery::on(
-            static fn (array $args): bool => $args['sanitize_callback'] === [Settings::class, 'sanitize']
-        ));
+        ->with('uams_plugin_template', Settings::OPTION, [
+            'type' => 'string',
+            'sanitize_callback' => [Settings::class, 'sanitize'],
+            'default' => '',
+        ]);
 
     Settings::register_setting();
 });
