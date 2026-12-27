@@ -183,3 +183,13 @@ Entries run oldest first, so a new entry is appended to the end of the file. Eve
 **Rejected.** New plugins inheriting all three systems.
 
 **Companion.** https://github.com/UAMS-Web/wordpress-plugin-template/issues/117
+
+## 2026-12-27 A public plugin made from the template runs its unit tests on three systems (UAMS-Web/uams-claude-skills#1387)
+
+**Decision.** A public plugin keeps `linux-only: false` when it is renamed from the template, so its unit tests run on Linux, Windows and macOS. The rename still removes the `legs` job. A private plugin still removes the line. This supersedes the `linux-only` part of the entry of 2026-12-14 (#117, #120) for public plugins. Decided by Josh.
+
+**Why.** Every public plugin follows one rule for each kind of job. Unit tests use file paths and run commands, which differ between systems, and plugins are developed on Windows and macOS. A public repository pays nothing for the runners.
+
+**Rejected.** Linux only for everything. Ubuntu and Windows without macOS, where these runs found their one real defect.
+
+**Companion.** https://github.com/UAMS-Web/uams-claude-skills/issues/1387
