@@ -5,12 +5,12 @@ A plugin made from the template is public by default, where GitHub Actions minut
 ## Steps
 
 1. Make the repository private.
-2. Keep `.github/workflows/ci.yml`. With `RUN_REMOTE_CI` off, the `checks`, `integration` and `spell` jobs (and `legs`, where the plugin still has it) are skipped, and `CI` reports success after printing that no chain ran.
+2. Keep `.github/workflows/ci.yml`. With `RUN_REMOTE_CI` off, the `checks`, `integration` and `spell` jobs (and `legs`, where the plugin still has it) are skipped, and `CI` reports success after printing that no chain ran. Delete the line `linux-only: false`, so that the chain runs on Linux only when the variable is on: a private repository pays for the Windows and macOS minutes.
 3. Run the same checks with the shared local CI runner: the `local-ci` skill and its `local-ci.json` template, which the shared sync delivers once the plugin is onboarded.
 4. Do not require `CI` in a ruleset while the variable is off, and remove the requirement if a ruleset already has it. Its success then proves nothing about the code.
 5. Keep `.github/workflows/release.yml`. It runs only when a release is published.
 
-With `RUN_REMOTE_CI` set to `true`, a private repository runs the chain as a public one does, and `CI` fails unless every needed job succeeds.
+With `RUN_REMOTE_CI` set to `true`, a private repository runs the chain on Linux, and `CI` fails unless every needed job succeeds.
 
 ## Reference
 
